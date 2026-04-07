@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لارافيل كاش — من الصفر للاحتراف</title>
+  <style>
+    /* ═══════════════════════════════════════════
+       CSS VARIABLES & RESET
+    ═══════════════════════════════════════════ */
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Fira+Code:wght@400;500&display=swap');
+
+    :root {
+      /* Dark theme (default) */
+      --bg-primary: #0a0e1a;
+      --bg-secondary: #0f1628;
+      --bg-card: #131929;
+      --bg-card-hover: #1a2236;
+      --bg-code: #0d1117;
+      --border: #1e2d4a;
+      --border-accent: #2a3f6f;
+      --text-primary: #e8edf5;
+      --text-secondary: #8899bb;
+      --text-muted: #556080;
+      --accent: #4f8ef7;
+      --accent-glow: rgba(79, 142, 247, 0.15);
+      --accent-2: #f7614f;
+      --accent-3: #4ff7b8;
+      --accent-4: #f7c44f;
+      --code-text: #a8d8a0;
+      --navbar-bg: rgba(10, 14, 26, 0.92);
+      --shadow: 0 4px 32px rgba(0,0,0,0.5);
+      --shadow-card: 0 2px 24px rgba(0,0,0,0.4);
+      --radius: 14px;
+      --radius-sm: 8px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-main: 'Cairo', 'Segoe UI', sans-serif;
+      --font-code: 'Fira Code', monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f5f7fc;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f0f4ff;
+      --bg-code: #1e2a3a;
+      --border: #dde4f0;
+      --border-accent: #c0cce8;
+      --text-primary: #0f1628;
+      --text-secondary: #4a5878;
+      --text-muted: #8899bb;
+      --accent: #2563eb;
+      --accent-glow: rgba(37, 99, 235, 0.1);
+      --accent-2: #dc2626;
+      --accent-3: #059669;
+      --accent-4: #d97706;
+      --code-text: #5eead4;
+      --navbar-bg: rgba(245, 247, 252, 0.95);
+      --shadow: 0 4px 32px rgba(0,0,0,0.08);
+      --shadow-card: 0 2px 16px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.8;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       SCROLL PROGRESS BAR
+    ═══════════════════════════════════════════ */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      z-index: 9999;
+      transition: width 0.1s linear;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 0; right: 0; left: 0;
+      z-index: 1000;
+      background: var(--navbar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-logo svg { flex-shrink: 0; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+
+    #theme-toggle {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+
+    #theme-toggle:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: transparent;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px; height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all var(--transition);
+    }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px; right: 0; left: 0;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      z-index: 999;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      transition: all var(--transition);
+    }
+
+    .mobile-menu a:hover { color: var(--accent); background: var(--accent-glow); }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════ */
+    main { padding-top: 64px; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section { padding: 80px 0; }
+
+    section:nth-child(even) { background: var(--bg-secondary); }
+
+    /* ═══════════════════════════════════════════
+       HERO SECTION
+    ═══════════════════════════════════════════ */
+    #hero {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-primary) !important;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 30%, rgba(79,142,247,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 70%, rgba(79,247,184,0.07) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 60px 0;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(79,142,247,0.3);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      animation: fadeInDown 0.6s ease both;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.7s 0.1s ease both;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 36px;
+      animation: fadeInUp 0.7s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.7s 0.3s ease both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      box-shadow: 0 4px 24px rgba(79,142,247,0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(79,142,247,0.5);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: transparent;
+      color: var(--text-primary);
+      border-radius: var(--radius);
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.7s 0.4s ease both;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════
+       SECTION HEADERS
+    ═══════════════════════════════════════════ */
+    .section-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 100px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(79,142,247,0.25);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ═══════════════════════════════════════════
+       CARDS
+    ═══════════════════════════════════════════ */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: all var(--transition);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(79,142,247,0.2);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+      color: var(--accent);
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+    /* ═══════════════════════════════════════════
+       CODE BLOCKS
+    ═══════════════════════════════════════════ */
+    .code-block {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--border);
+      direction: ltr;
+    }
+
+    .code-lang {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .code-dots { display: flex; gap: 6px; }
+    .code-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green { background: #28c840; }
+
+    .copy-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font-main);
+    }
+
+    .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .code-block pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: var(--font-code);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--code-text);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-block code { font-family: inherit; }
+
+    /* Syntax coloring */
+    .kw { color: #7aa2f7; }
+    .fn { color: #7dcfff; }
+    .str { color: #9ece6a; }
+    .num { color: #ff9e64; }
+    .cm { color: #565f89; font-style: italic; }
+    .cls { color: #e0af68; }
+    .op { color: #89ddff; }
+    .var { color: #bb9af7; }
+
+    /* ═══════════════════════════════════════════
+       FLOW DIAGRAM — Vertical Mobile-First
+    ═══════════════════════════════════════════ */
+    .flow-diagram {
+      padding: 32px 20px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 24px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .flow-box {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .flow-box.user     { background: rgba(79,142,247,0.15); border-color: var(--accent);   color: var(--accent); }
+    .flow-box.cache    { background: rgba(79,247,184,0.12); border-color: var(--accent-3); color: var(--accent-3); }
+    .flow-box.db       { background: rgba(247,97,79,0.12);  border-color: var(--accent-2); color: var(--accent-2); }
+    .flow-box.response { background: rgba(247,196,79,0.12); border-color: var(--accent-4); color: var(--accent-4); }
+
+    .flow-box-sub {
+      font-size: 0.7rem;
+      opacity: 0.7;
+      font-weight: 500;
+    }
+
+    .flow-connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 0;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .flow-connector-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, var(--border-accent), var(--accent));
+      position: relative;
+    }
+
+    .flow-connector-line::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--accent);
+    }
+
+    .flow-connector-label {
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--bg-code);
+      padding: 2px 10px;
+      border-radius: 100px;
+      border: 1px solid var(--border-accent);
+      white-space: nowrap;
+      margin: 2px 0;
+    }
+
+    /* Branch indicator for Cache Hit / Miss */
+    .flow-branch {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin: 4px 0;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .flow-branch-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+    }
+
+    .flow-branch-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 100px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .branch-hit  { background: rgba(79,247,184,0.15); color: var(--accent-3); border: 1px solid rgba(79,247,184,0.3); }
+    .branch-miss { background: rgba(247,97,79,0.12);  color: var(--accent-2); border: 1px solid rgba(247,97,79,0.25); }
+
+    .flow-branch-line {
+      width: 2px;
+      height: 24px;
+      background: var(--border-accent);
+    }
+
+    /* ═══════════════════════════════════════════
+       ACCORDION
+    ═══════════════════════════════════════════ */
+    .accordion { display: flex; flex-direction: column; gap: 12px; }
+
+    .accordion-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all var(--transition);
+    }
+
+    .accordion-item.active { border-color: var(--accent); }
+
+    .accordion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--transition);
+    }
+
+    .accordion-header:hover { background: var(--bg-card-hover); }
+
+    .accordion-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .accordion-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      border: 1px solid rgba(79,142,247,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .accordion-chevron {
+      width: 20px; height: 20px;
+      color: var(--text-muted);
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .accordion-item.active .accordion-chevron { transform: rotate(180deg); }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .accordion-item.active .accordion-body { max-height: 2000px; }
+
+    .accordion-content {
+      padding: 0 22px 22px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+
+    .accordion-content p { margin-bottom: 12px; }
+    .accordion-content p:last-child { margin-bottom: 0; }
+
+    /* ═══════════════════════════════════════════
+       COMPARISON TABLE
+    ═══════════════════════════════════════════ */
+    .comparison-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    .comparison-table th {
+      background: var(--bg-code);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 14px 18px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-table th:not(:last-child) { border-left: 1px solid var(--border); }
+
+    .comparison-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .comparison-table td:not(:last-child) { border-left: 1px solid var(--border); }
+
+    .comparison-table tr:last-child td { border-bottom: none; }
+
+    .comparison-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: rgba(79,247,184,0.12); color: var(--accent-3); }
+    .badge-yellow { background: rgba(247,196,79,0.12); color: var(--accent-4); }
+    .badge-red { background: rgba(247,97,79,0.12); color: var(--accent-2); }
+    .badge-blue { background: var(--accent-glow); color: var(--accent); }
+
+    /* ═══════════════════════════════════════════
+       METHODS CARDS
+    ═══════════════════════════════════════════ */
+    .method-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .method-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+    }
+
+    .method-name {
+      font-family: var(--font-code);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent-3);
+      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .method-card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .method-card p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+
+    /* ═══════════════════════════════════════════
+       ALERT / INFO BOXES
+    ═══════════════════════════════════════════ */
+    .info-box {
+      display: flex;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin: 16px 0;
+      border: 1px solid;
+      align-items: flex-start;
+    }
+
+    .info-box-icon { flex-shrink: 0; margin-top: 2px; }
+
+    .info-box p { font-size: 0.9rem; margin: 0; }
+
+    .info-box.tip {
+      background: rgba(79,247,184,0.07);
+      border-color: rgba(79,247,184,0.25);
+      color: var(--accent-3);
+    }
+
+    .info-box.warning {
+      background: rgba(247,196,79,0.07);
+      border-color: rgba(247,196,79,0.25);
+      color: var(--accent-4);
+    }
+
+    .info-box.danger {
+      background: rgba(247,97,79,0.07);
+      border-color: rgba(247,97,79,0.25);
+      color: var(--accent-2);
+    }
+
+    .info-box p { color: var(--text-secondary); }
+
+    /* ═══════════════════════════════════════════
+       USE CASES
+    ═══════════════════════════════════════════ */
+    .use-case {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all var(--transition);
+    }
+
+    .use-case:hover { border-color: var(--accent); }
+
+    .use-case-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .use-case-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .uc-1 { background: rgba(79,142,247,0.12); color: var(--accent); }
+    .uc-2 { background: rgba(79,247,184,0.12); color: var(--accent-3); }
+    .uc-3 { background: rgba(247,196,79,0.12); color: var(--accent-4); }
+
+    /* ═══════════════════════════════════════════
+       BEST PRACTICES
+    ═══════════════════════════════════════════ */
+    .practice-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+    .practice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition);
+    }
+
+    .practice-item:hover { border-color: var(--accent); }
+
+    .practice-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .check-yes { background: rgba(79,247,184,0.15); color: var(--accent-3); }
+    .check-no { background: rgba(247,97,79,0.15); color: var(--accent-2); }
+
+    .practice-text strong { display: block; font-weight: 700; margin-bottom: 2px; font-size: 0.95rem; }
+    .practice-text span { color: var(--text-secondary); font-size: 0.88rem; }
+
+    /* ═══════════════════════════════════════════
+       QUIZ
+    ═══════════════════════════════════════════ */
+    #quiz { background: var(--bg-primary) !important; }
+
+    .quiz-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      max-width: 700px;
+      margin: 0 auto;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-progress-bar-wrap {
+      height: 6px;
+      background: var(--bg-primary);
+      border-radius: 3px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-3));
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-q-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .quiz-question {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-primary);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+      width: 100%;
+    }
+
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--accent-3);
+      background: rgba(79,247,184,0.1);
+      color: var(--accent-3);
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--accent-2);
+      background: rgba(247,97,79,0.1);
+      color: var(--accent-2);
+    }
+
+    .option-letter {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+
+    .quiz-option.correct .option-letter { background: var(--accent-3); border-color: var(--accent-3); color: #000; }
+    .quiz-option.wrong .option-letter { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct { background: rgba(79,247,184,0.1); color: var(--accent-3); border: 1px solid rgba(79,247,184,0.25); }
+    .quiz-feedback.wrong { background: rgba(247,97,79,0.1); color: var(--accent-2); border: 1px solid rgba(247,97,79,0.25); }
+
+    .quiz-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 12px;
+    }
+
+    #quiz-next-btn {
+      padding: 12px 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: var(--font-main);
+      transition: all var(--transition);
+      display: none;
+    }
+
+    #quiz-next-btn.show { display: block; }
+    #quiz-next-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .quiz-result {
+      text-align: center;
+      display: none;
+      padding: 16px 0;
+    }
+
+    .quiz-result.show { display: block; }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: 900;
+      margin: 16px 0;
+    }
+
+    .result-score.excellent { color: var(--accent-3); }
+    .result-score.good { color: var(--accent); }
+    .result-score.ok { color: var(--accent-4); }
+    .result-score.bad { color: var(--accent-2); }
+
+    .result-msg { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .result-sub { color: var(--text-secondary); margin-bottom: 24px; font-size: 0.9rem; }
+
+    #quiz-restart {
+      padding: 12px 28px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: var(--font-main);
+      transition: all var(--transition);
+    }
+
+    #quiz-restart:hover { opacity: 0.9; }
+
+    /* ═══════════════════════════════════════════
+       PROBLEMS SECTION
+    ═══════════════════════════════════════════ */
+    .problem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all var(--transition);
+    }
+
+    .problem-card:hover { border-color: var(--accent-2); }
+
+    .problem-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: rgba(247,97,79,0.12);
+      border: 1px solid rgba(247,97,79,0.25);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-2);
+    }
+
+    .problem-content h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .problem-content p { color: var(--text-secondary); font-size: 0.9rem; }
+    .problem-content .solution {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(79,247,184,0.07);
+      border: 1px solid rgba(79,247,184,0.2);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: var(--accent-3);
+    }
+
+    .solution strong { font-weight: 700; }
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* ═══════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════════ */
+    .highlight { color: var(--accent); }
+    .highlight-green { color: var(--accent-3); }
+    .text-muted { color: var(--text-muted); font-size: 0.85rem; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mt-6 { margin-top: 24px; }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .flow-diagram { padding: 20px 14px; }
+      .quiz-wrapper { padding: 20px; }
+      section { padding: 56px 0; }
+      .hero-stats { gap: 28px; }
+      .comparison-table { font-size: 0.8rem; }
+      .comparison-table th, .comparison-table td { padding: 10px 12px; }
+    }
+
+    @media (max-width: 480px) {
+      #navbar { padding: 0 1rem; }
+      .container { padding: 0 1rem; }
+      .hero-title { font-size: 1.7rem; }
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-primary); }
+    ::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SCROLL PROGRESS
+════════════════════════════════════════════ -->
+<div id="progress-bar"></div>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="8" fill="#4f8ef7" opacity="0.15"/>
+      <path d="M8 10h12M8 14h8M8 18h10" stroke="#4f8ef7" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="21" cy="18" r="3" fill="#4ff7b8"/>
+    </svg>
+    Laravel Cache
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#what-is-cache">ما هو الكاش</a></li>
+    <li><a href="#how-it-works">كيف يعمل</a></li>
+    <li><a href="#types">الأنواع</a></li>
+    <li><a href="#usage">الاستخدام</a></li>
+    <li><a href="#real-cases">حالات حقيقية</a></li>
+    <li><a href="#problems">المشاكل</a></li>
+    <li><a href="#best-practices">Best Practices</a></li>
+    <li><a href="#quiz">كويز</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button id="theme-toggle" aria-label="تغيير المود">
+      <!-- icon يتغير بالـ JS -->
+      <svg id="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <button class="hamburger" id="hamburger" aria-label="القائمة">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<nav class="mobile-menu" id="mobile-menu">
+  <a href="#what-is-cache">ما هو الكاش؟</a>
+  <a href="#how-it-works">كيف يعمل؟</a>
+  <a href="#types">أنواع الكاش</a>
+  <a href="#usage">الاستخدام</a>
+  <a href="#real-cases">حالات حقيقية</a>
+  <a href="#problems">المشاكل الشائعة</a>
+  <a href="#best-practices">Best Practices</a>
+  <a href="#quiz">الكويز</a>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-bg"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        دورة متكاملة — Laravel Caching
+      </div>
+      <h1 class="hero-title">
+        اتعلم الكاش في لارافيل<br/>
+        <span>من الصفر للاحتراف</span>
+      </h1>
+      <p class="hero-subtitle">
+        دليل شامل يأخذك خطوة بخطوة من مفهوم الكاشينج الأساسي لحد ما تبقى سينيور في تطبيقه داخل Laravel — بأمثلة حقيقية وكود جاهز.
+      </p>
+      <div class="hero-actions">
+        <a href="#what-is-cache" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          ابدأ التعلم
+        </a>
+        <a href="#quiz" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          اختبر نفسك
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-value">8</span><span class="stat-label">أقسام تعليمية</span></div>
+        <div class="stat"><span class="stat-value">4</span><span class="stat-label">أنواع Cache</span></div>
+        <div class="stat"><span class="stat-value">5</span><span class="stat-label">أسئلة كويز</span></div>
+        <div class="stat"><span class="stat-value">∞</span><span class="stat-label">تحسين للأداء</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     1. ما هو الكاش
+════════════════════════════════════════════ -->
+<section id="what-is-cache">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الأول</div>
+      <h2 class="section-title">ما هو الكاش؟</h2>
+      <p class="section-desc">فهم المفهوم الأساسي قبل أي حاجة تانية</p>
+    </div>
+
+    <div class="grid-3 animate-on-scroll">
+      <div class="card">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h3>التعريف البسيط</h3>
+        <p>الكاش هو مكان مؤقت بتخزن فيه البيانات اللي بتطلبها كتير، عشان المرة الجاية تجيبها بسرعة من غير ما ترجع للمصدر الأصلي.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(79,247,184,0.1); border-color: rgba(79,247,184,0.2); color: var(--accent-3);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h3>مثال من الحياة</h3>
+        <p>تخيل مطعم بيكتب الأكلات الأكثر طلبًا على لوحة قريبة منه — بدل ما يرجع القائمة الطويلة كل مرة. ده بالظبط الكاش.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background: rgba(247,196,79,0.1); border-color: rgba(247,196,79,0.2); color: var(--accent-4);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <h3>ليه نستخدمه؟</h3>
+        <p>تقليل الضغط على قاعدة البيانات، تسريع الاستجابة، وتوفير تكلفة الخوادم. موقع سريع = مستخدم راضي = أرباح أكتر.</p>
+      </div>
+    </div>
+
+    <div class="animate-on-scroll mt-6">
+      <div class="info-box tip">
+        <div class="info-box-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div>
+          <p><strong>ملاحظة:</strong> الكاش مش هدفه إخفاء البيانات، هدفه تقليل عدد مرات الوصول للمصادر البطيئة زي قاعدة البيانات أو APIs خارجية.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     2. كيف يعمل الكاش
+════════════════════════════════════════════ -->
+<section id="how-it-works">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الثاني</div>
+      <h2 class="section-title">كيف يعمل الكاش؟</h2>
+      <p class="section-desc">الـ Flow من أول الريكويست لحد ما الرد يوصل للمستخدم</p>
+    </div>
+
+    <div class="animate-on-scroll">
+      <div class="flow-diagram">
+
+        <!-- Step 1: User -->
+        <div class="flow-step">
+          <div class="flow-box user">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            المستخدم
+            <span class="flow-box-sub">Request</span>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div class="flow-connector">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-label">يطلب بيانات ⬇</div>
+          <div class="flow-connector-line"></div>
+        </div>
+
+        <!-- Step 2: Cache -->
+        <div class="flow-step">
+          <div class="flow-box cache">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            الكاش
+            <span class="flow-box-sub">Cache Store</span>
+          </div>
+        </div>
+
+        <!-- Branch: Hit or Miss -->
+        <div class="flow-branch">
+          <!-- HIT branch -->
+          <div class="flow-branch-side">
+            <div class="flow-branch-line" style="background: var(--accent-3);"></div>
+            <div class="flow-branch-label branch-hit">✅ Cache Hit</div>
+            <div class="flow-branch-line" style="background: var(--accent-3);"></div>
+            <div style="font-size:0.7rem; color:var(--accent-3); text-align:center; padding: 4px 8px; background:rgba(79,247,184,0.07); border-radius:6px; border:1px solid rgba(79,247,184,0.2);">يرجع البيانات فورًا ⚡<br/>بدون قاعدة بيانات</div>
+          </div>
+
+          <!-- Divider -->
+          <div style="width:1px; background:var(--border); margin: 8px 0; align-self: stretch;"></div>
+
+          <!-- MISS branch -->
+          <div class="flow-branch-side">
+            <div class="flow-branch-line" style="background: var(--accent-2);"></div>
+            <div class="flow-branch-label branch-miss">❌ Cache Miss</div>
+            <div class="flow-branch-line" style="background: var(--accent-2);"></div>
+            <div style="font-size:0.7rem; color:var(--accent-2); text-align:center; padding: 4px 8px; background:rgba(247,97,79,0.07); border-radius:6px; border:1px solid rgba(247,97,79,0.2);">يروح لقاعدة البيانات ⬇</div>
+          </div>
+        </div>
+
+        <!-- Arrow down (Miss path continues) -->
+        <div class="flow-connector">
+          <div class="flow-connector-line" style="background: linear-gradient(to bottom, var(--accent-2), var(--border-accent));"></div>
+          <div class="flow-connector-label" style="color:var(--accent-2); border-color: rgba(247,97,79,0.3);">عند Cache Miss فقط ⬇</div>
+          <div class="flow-connector-line" style="background: linear-gradient(to bottom, var(--border-accent), var(--accent-2));"></div>
+        </div>
+
+        <!-- Step 3: DB -->
+        <div class="flow-step">
+          <div class="flow-box db">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            قاعدة البيانات
+            <span class="flow-box-sub">Database</span>
+          </div>
+        </div>
+
+        <!-- Arrow down -->
+        <div class="flow-connector">
+          <div class="flow-connector-line"></div>
+          <div class="flow-connector-label">يجيب البيانات ويخزنها في الكاش ⬇</div>
+          <div class="flow-connector-line"></div>
+        </div>
+
+        <!-- Step 4: Response -->
+        <div class="flow-step">
+          <div class="flow-box response">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            الرد للمستخدم
+            <span class="flow-box-sub">Response</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="grid-2 animate-on-scroll mt-6">
+      <div class="card">
+        <h3 style="color: var(--accent-3); margin-bottom: 12px;">✅ Cache Hit — موجود في الكاش</h3>
+        <p>المستخدم يطلب البيانات ← الكاش يشوف ايه عنده ← البيانات موجودة (Cache Hit) ← يرجعها على طول بدون ما يروح للـ Database.</p>
+        <div class="info-box tip" style="margin-top: 14px;">
+          <p>⚡ السرعة هنا ممكن تكون أسرع بـ 100x من قاعدة البيانات</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="color: var(--accent-2); margin-bottom: 12px;">❌ Cache Miss — مش موجود</h3>
+        <p>المستخدم يطلب البيانات ← الكاش يشوف ايه عنده ← مش موجود (Cache Miss) ← يروح للـ Database ← يجيب البيانات ← يخزنها في الكاش ← يرجعها.</p>
+        <div class="info-box warning" style="margin-top: 14px;">
+          <p>🔄 المرة الجاية هتكون Cache Hit وهترد بسرعة</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     3. أنواع الكاش
+════════════════════════════════════════════ -->
+<section id="types">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الثالث</div>
+      <h2 class="section-title">أنواع Cache في Laravel</h2>
+      <p class="section-desc">Laravel بيدعم أكثر من مكان لتخزين الكاش — كل واحد ليه مميزاته</p>
+    </div>
+
+    <div class="grid-2 animate-on-scroll mb-6">
+      <div class="card">
+        <div class="method-name">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          file
+        </div>
+        <h3>File Cache</h3>
+        <p>بيخزن الكاش في ملفات على السيرفر في مجلد <code style="color:var(--accent);font-family:var(--font-code);font-size:0.85rem;">storage/framework/cache</code>. افتراضي في Laravel وسهل جدًا في الإعداد.</p>
+        <div class="info-box tip" style="margin-top: 12px; padding: 10px 14px;">
+          <p>مناسب للمشاريع الصغيرة أو للتطوير المحلي</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="method-name" style="color: var(--accent-4);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          database
+        </div>
+        <h3>Database Cache</h3>
+        <p>بيخزن الكاش في جدول في قاعدة البيانات. محتاج تعمل migration وتجهز جدول الكاش.</p>
+        <div class="info-box warning" style="margin-top: 12px; padding: 10px 14px;">
+          <p>مناسب لو مش عندك Redis — لكن أبطأ منه</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="method-name" style="color: var(--accent-2);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          redis
+        </div>
+        <h3>Redis Cache</h3>
+        <p>أسرع وأقوى خيار. Redis هو In-Memory database — البيانات في الـ RAM فبتيجي بسرعة صاروخية.</p>
+        <div class="info-box tip" style="margin-top: 12px; padding: 10px 14px;">
+          <p>✅ الخيار المثالي للـ Production والمشاريع الكبيرة</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="method-name" style="color: var(--accent-3);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          memcached
+        </div>
+        <h3>Memcached</h3>
+        <p>In-Memory cache قديم وموثوق، بس Redis أقوى وبيدي مميزات أكتر زي Persistence وData Structures.</p>
+        <div class="info-box warning" style="margin-top: 12px; padding: 10px 14px;">
+          <p>مازال موجود لكن Redis الأفضل في معظم الحالات</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="animate-on-scroll" style="width:100%; overflow-x: auto;">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>النوع</th>
+            <th>السرعة</th>
+            <th>الإعداد</th>
+            <th>الـ Persistence</th>
+            <th>مناسب لـ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>File</strong></td>
+            <td><span class="badge badge-yellow">متوسط</span></td>
+            <td><span class="badge badge-green">سهل جدًا</span></td>
+            <td><span class="badge badge-green">نعم</span></td>
+            <td>التطوير والمشاريع الصغيرة</td>
+          </tr>
+          <tr>
+            <td><strong>Database</strong></td>
+            <td><span class="badge badge-red">بطيء</span></td>
+            <td><span class="badge badge-yellow">يحتاج Migration</span></td>
+            <td><span class="badge badge-green">نعم</span></td>
+            <td>لو مفيش Redis</td>
+          </tr>
+          <tr>
+            <td><strong>Redis</strong></td>
+            <td><span class="badge badge-green">سريع جدًا</span></td>
+            <td><span class="badge badge-yellow">متوسط</span></td>
+            <td><span class="badge badge-green">نعم (اختياري)</span></td>
+            <td>الـ Production 🏆</td>
+          </tr>
+          <tr>
+            <td><strong>Memcached</strong></td>
+            <td><span class="badge badge-green">سريع</span></td>
+            <td><span class="badge badge-yellow">متوسط</span></td>
+            <td><span class="badge badge-red">لا</span></td>
+            <td>كاش بسيط وسريع</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     4. استخدام الكاش
+════════════════════════════════════════════ -->
+<section id="usage">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الرابع</div>
+      <h2 class="section-title">استخدام الكاش في Laravel</h2>
+      <p class="section-desc">الكود الفعلي — من الأوامر الأساسية للـ remember اللي هو قلب الكاش</p>
+    </div>
+
+    <div class="accordion animate-on-scroll">
+
+      <!-- Cache::put -->
+      <div class="accordion-item active">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="accordion-title">
+            <div class="accordion-num">1</div>
+            <span>Cache::put() — تخزين بيانات في الكاش</span>
+          </div>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p>بتستخدم <code style="color:var(--accent);font-family:var(--font-code);">Cache::put()</code> لما تعوز تخزن قيمة في الكاش بيدويًا مع تحديد وقت انتهاء الصلاحية.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dots">
+                  <div class="code-dot dot-red"></div>
+                  <div class="code-dot dot-yellow"></div>
+                  <div class="code-dot dot-green"></div>
+                </div>
+                <span class="code-lang">PHP</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  نسخ
+                </button>
+              </div>
+              <pre><code><span class="cm">// تخزين لمدة 60 دقيقة</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">put</span>(<span class="str">'user_1_profile'</span>, <span class="var">$userData</span>, <span class="fn">now</span>()-><span class="fn">addMinutes</span>(<span class="num">60</span>));
+
+<span class="cm">// تخزين لمدة 24 ساعة</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">put</span>(<span class="str">'top_products'</span>, <span class="var">$products</span>, <span class="fn">now</span>()-><span class="fn">addDay</span>());
+
+<span class="cm">// تخزين بدون وقت انتهاء (للأبد)</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">forever</span>(<span class="str">'site_settings'</span>, <span class="var">$settings</span>);</code></pre>
+            </div>
+            <div class="info-box tip">
+              <div class="info-box-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+              <p>دايمًا حدد وقت انتهاء مناسب حسب طبيعة البيانات — البيانات اللي بتتغير كتير تستاهل وقت أقصر.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache::get -->
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="accordion-title">
+            <div class="accordion-num">2</div>
+            <span>Cache::get() — استرجاع البيانات</span>
+          </div>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p>بتستخدم <code style="color:var(--accent);font-family:var(--font-code);">Cache::get()</code> لما تعوز تجيب قيمة من الكاش، مع إمكانية تحديد قيمة افتراضية لو مش موجودة.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dots">
+                  <div class="code-dot dot-red"></div>
+                  <div class="code-dot dot-yellow"></div>
+                  <div class="code-dot dot-green"></div>
+                </div>
+                <span class="code-lang">PHP</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  نسخ
+                </button>
+              </div>
+              <pre><code><span class="cm">// جيب البيانات من الكاش</span>
+<span class="var">$user</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">get</span>(<span class="str">'user_1_profile'</span>);
+
+<span class="cm">// لو مش موجود، رجّع null</span>
+<span class="kw">if</span> (<span class="fn">is_null</span>(<span class="var">$user</span>)) {
+    <span class="cm">// اعمل حاجة تانية</span>
+}
+
+<span class="cm">// أو حدد قيمة افتراضية</span>
+<span class="var">$user</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">get</span>(<span class="str">'user_1_profile'</span>, <span class="str">'مفيش بيانات'</span>);
+
+<span class="cm">// أو Closure كقيمة افتراضية</span>
+<span class="var">$user</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">get</span>(<span class="str">'user_1_profile'</span>, <span class="kw">function</span>() {
+    <span class="kw">return</span> <span class="cls">User</span><span class="op">::</span><span class="fn">find</span>(<span class="num">1</span>);
+});
+
+<span class="cm">// للتحقق من وجود الكاش</span>
+<span class="kw">if</span> (<span class="cls">Cache</span><span class="op">::</span><span class="fn">has</span>(<span class="str">'user_1_profile'</span>)) {
+    <span class="cm">// موجود في الكاش ✅</span>
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache::remember -->
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="accordion-title">
+            <div class="accordion-num">3</div>
+            <span>Cache::remember() — الأهم والأكثر استخدامًا ⭐</span>
+          </div>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p><code style="color:var(--accent-3);font-family:var(--font-code);">Cache::remember()</code> هو أذكى أوامر الكاش في Laravel — هو بيعمل الـ get والـ put في خطوة واحدة ذكية.</p>
+            <p style="color:var(--text-primary); font-weight: 600; margin-top: 8px;">المنطق بتاعه بسيط جدًا:</p>
+            <ol style="padding-right: 20px; color: var(--text-secondary); margin: 12px 0; display:flex; flex-direction:column; gap:6px;">
+              <li>هل البيانات دي موجودة في الكاش؟</li>
+              <li>✅ نعم → رجّعها على طول</li>
+              <li>❌ لا → نفّذ الـ Closure، خزّن النتيجة، ورجّعها</li>
+            </ol>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dots">
+                  <div class="code-dot dot-red"></div>
+                  <div class="code-dot dot-yellow"></div>
+                  <div class="code-dot dot-green"></div>
+                </div>
+                <span class="code-lang">PHP</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  نسخ
+                </button>
+              </div>
+              <pre><code><span class="cm">// 🔥 Cache::remember — الطريقة الأذكى</span>
+<span class="var">$users</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">remember</span>(<span class="str">'all_users'</span>, <span class="fn">now</span>()-><span class="fn">addHours</span>(<span class="num">2</span>), <span class="kw">function</span>() {
+    <span class="kw">return</span> <span class="cls">User</span><span class="op">::</span><span class="fn">with</span>(<span class="str">'posts'</span>)-><span class="fn">get</span>();
+});
+
+<span class="cm">// 💡 بدل ما تكتب الكود ده كل مرة:</span>
+<span class="var">$users</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">get</span>(<span class="str">'all_users'</span>);
+<span class="kw">if</span> (!<span class="var">$users</span>) {
+    <span class="var">$users</span> = <span class="cls">User</span><span class="op">::</span><span class="fn">with</span>(<span class="str">'posts'</span>)-><span class="fn">get</span>();
+    <span class="cls">Cache</span><span class="op">::</span><span class="fn">put</span>(<span class="str">'all_users'</span>, <span class="var">$users</span>, <span class="fn">now</span>()-><span class="fn">addHours</span>(<span class="num">2</span>));
+}
+
+<span class="cm">// rememberForever: بدون وقت انتهاء</span>
+<span class="var">$settings</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">rememberForever</span>(<span class="str">'app_settings'</span>, <span class="kw">function</span>() {
+    <span class="kw">return</span> <span class="cls">Setting</span><span class="op">::</span><span class="fn">all</span>()-><span class="fn">pluck</span>(<span class="str">'value'</span>, <span class="str">'key'</span>);
+});</code></pre>
+            </div>
+
+            <div class="info-box tip">
+              <div class="info-box-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+              <p><strong>🎯 القاعدة الذهبية:</strong> في 95% من الحالات، <code style="font-family:var(--font-code);">Cache::remember()</code> هو اللي هتحتاجه. هو بيدمج الـ get والـ put في سطر واحد ذكي.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cache::forget -->
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="accordion-title">
+            <div class="accordion-num">4</div>
+            <span>Cache::forget() و flush() — مسح الكاش</span>
+          </div>
+          <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <p>لما البيانات تتغير، لازم تمسح الكاش القديم عشان المستخدمين ياخدوا البيانات الجديدة.</p>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dots">
+                  <div class="code-dot dot-red"></div>
+                  <div class="code-dot dot-yellow"></div>
+                  <div class="code-dot dot-green"></div>
+                </div>
+                <span class="code-lang">PHP</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  نسخ
+                </button>
+              </div>
+              <pre><code><span class="cm">// مسح key معين</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">forget</span>(<span class="str">'all_users'</span>);
+
+<span class="cm">// مسح كل الكاش (خطر! استخدم بحذر)</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">flush</span>();
+
+<span class="cm">// 🔥 الطريقة الاحترافية: امسح الكاش لما البيانات تتغير</span>
+<span class="kw">class</span> <span class="cls">UserController</span>
+{
+    <span class="kw">public function</span> <span class="fn">update</span>(<span class="cls">Request</span> <span class="var">$request</span>, <span class="cls">User</span> <span class="var">$user</span>)
+    {
+        <span class="var">$user</span>-><span class="fn">update</span>(<span class="var">$request</span>-><span class="fn">validated</span>());
+
+        <span class="cm">// امسح كاش المستخدم ده بالتحديد</span>
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">forget</span>(<span class="str">'user_'</span> . <span class="var">$user</span>->id);
+        <span class="cm">// امسح كاش كل المستخدمين</span>
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">forget</span>(<span class="str">'all_users'</span>);
+
+        <span class="kw">return</span> <span class="fn">back</span>()-><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'تم التحديث!'</span>);
+    }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     5. حالات استخدام حقيقية
+════════════════════════════════════════════ -->
+<section id="real-cases">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الخامس</div>
+      <h2 class="section-title">حالات استخدام حقيقية</h2>
+      <p class="section-desc">أمثلة من مشاريع Production فعلية</p>
+    </div>
+
+    <div class="grid-3 animate-on-scroll mb-6">
+      <div class="use-case">
+        <div class="use-case-header">
+          <div class="use-case-icon uc-1">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <span>Caching Queries</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">كاش نتائج الـ queries الثقيلة زي الإحصائيات والتقارير اللي بتاخد وقت في قاعدة البيانات.</p>
+      </div>
+      <div class="use-case">
+        <div class="use-case-header">
+          <div class="use-case-icon uc-2">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <span>Caching API Responses</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">لو بتستخدم APIs خارجية (زي بيانات الطقس أو أسعار العملات) — بدل ما تتصل كل مرة، خزّن الرد لفترة.</p>
+      </div>
+      <div class="use-case">
+        <div class="use-case-header">
+          <div class="use-case-icon uc-3">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <span>تحسين الأداء العام</span>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">كاش إعدادات الموقع، التصنيفات، المنتجات المميزة، وأي بيانات بتتحمل على كل صفحة.</p>
+      </div>
+    </div>
+
+    <div class="animate-on-scroll">
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots">
+            <div class="code-dot dot-red"></div>
+            <div class="code-dot dot-yellow"></div>
+            <div class="code-dot dot-green"></div>
+          </div>
+          <span class="code-lang">PHP — أمثلة حقيقية</span>
+          <button class="copy-btn" onclick="copyCode(this)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            نسخ
+          </button>
+        </div>
+        <pre><code><span class="cm">// ✅ 1. كاش إحصائيات الداشبورد (query ثقيل)</span>
+<span class="var">$stats</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">remember</span>(<span class="str">'dashboard_stats'</span>, <span class="fn">now</span>()-><span class="fn">addHour</span>(), <span class="kw">function</span>() {
+    <span class="kw">return</span> [
+        <span class="str">'total_users'</span>   => <span class="cls">User</span><span class="op">::</span><span class="fn">count</span>(),
+        <span class="str">'total_orders'</span>  => <span class="cls">Order</span><span class="op">::</span><span class="fn">whereMonth</span>(<span class="str">'created_at'</span>, <span class="fn">now</span>()-><span class="fn">month</span>)-><span class="fn">count</span>(),
+        <span class="str">'revenue'</span>       => <span class="cls">Order</span><span class="op">::</span><span class="fn">whereMonth</span>(<span class="str">'created_at'</span>, <span class="fn">now</span>()-><span class="fn">month</span>)-><span class="fn">sum</span>(<span class="str">'total'</span>),
+    ];
+});
+
+<span class="cm">// ✅ 2. كاش API response خارجي</span>
+<span class="var">$weatherData</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">remember</span>(<span class="str">'weather_cairo'</span>, <span class="fn">now</span>()-><span class="fn">addMinutes</span>(<span class="num">30</span>), <span class="kw">function</span>() {
+    <span class="kw">return</span> <span class="cls">Http</span><span class="op">::</span><span class="fn">get</span>(<span class="str">'https://api.weather.com/cairo'</span>)-><span class="fn">json</span>();
+});
+
+<span class="cm">// ✅ 3. كاش المنتجات المميزة مع Tagging</span>
+<span class="var">$featured</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">remember</span>(
+    <span class="str">'featured_products'</span>,
+    <span class="fn">now</span>()-><span class="fn">addHours</span>(<span class="num">6</span>),
+    <span class="kw">function</span>() {
+        <span class="kw">return</span> <span class="cls">Product</span><span class="op">::</span><span class="fn">where</span>(<span class="str">'featured'</span>, <span class="kw">true</span>)
+            -><span class="fn">with</span>([<span class="str">'category'</span>, <span class="str">'images'</span>])
+            -><span class="fn">limit</span>(<span class="num">12</span>)
+            -><span class="fn">get</span>();
+    }
+);
+
+<span class="cm">// ✅ 4. كاش user-specific (مختلف لكل مستخدم)</span>
+<span class="var">$userCart</span> = <span class="cls">Cache</span><span class="op">::</span><span class="fn">remember</span>(
+    <span class="str">'cart_user_'</span> . <span class="fn">auth</span>()-><span class="fn">id</span>(),
+    <span class="fn">now</span>()-><span class="fn">addMinutes</span>(<span class="num">15</span>),
+    <span class="kw">function</span>() {
+        <span class="kw">return</span> <span class="cls">Cart</span><span class="op">::</span><span class="fn">where</span>(<span class="str">'user_id'</span>, <span class="fn">auth</span>()-><span class="fn">id</span>())-><span class="fn">with</span>(<span class="str">'items'</span>)-><span class="fn">first</span>();
+    }
+);</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     6. المشاكل الشائعة
+════════════════════════════════════════════ -->
+<section id="problems">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم السادس</div>
+      <h2 class="section-title">المشاكل الشائعة وحلولها</h2>
+      <p class="section-desc">تعرّف على أكتر المشاكل اللي بيوقع فيها الديفلوبرز</p>
+    </div>
+
+    <div class="grid-2 animate-on-scroll">
+      <div class="problem-card">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="problem-content">
+          <h3>Stale Data — بيانات قديمة</h3>
+          <p>المستخدم شايف بيانات في الكاش قديمة بعد ما حصل تحديث في قاعدة البيانات.</p>
+          <div class="solution"><strong>الحل:</strong> امسح الكاش دايمًا في حدث التعديل أو الحذف. استخدم <code style="font-family:var(--font-code);">Cache::forget()</code> في الـ events أو الـ Observers.</div>
+        </div>
+      </div>
+
+      <div class="problem-card">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="problem-content">
+          <h3>Over Caching — كاش مش محتاجه</h3>
+          <p>تخزين بيانات بتتغير كتير جدًا في الكاش فبيسبب confusion وبيانات غلط.</p>
+          <div class="solution"><strong>الحل:</strong> الكاش للبيانات اللي بتتغير بالندرة. البيانات الديناميكية جدًا (زي رصيد المستخدم اللحظي) متعملهاش كاش.</div>
+        </div>
+      </div>
+
+      <div class="problem-card">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3"/></svg>
+        </div>
+        <div class="problem-content">
+          <h3>Cache Invalidation — مسح الكاش الغلط</h3>
+          <p>مسح الكاش غلط أو نسيان مسحه بيسبب مشاكل في البيانات.</p>
+          <div class="solution"><strong>الحل:</strong> استخدم Cache Tags لتجميع Keys المرتبطة ببعض ومسحها كلها مرة واحدة لما تحتاج.</div>
+        </div>
+      </div>
+
+      <div class="problem-card">
+        <div class="problem-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="problem-content">
+          <h3>Cache Key Collision — تضارب المفاتيح</h3>
+          <p>استخدام نفس الـ key لبيانات مختلفة (زي <code style="font-family:var(--font-code);">'user'</code> لأكتر من مستخدم).</p>
+          <div class="solution"><strong>الحل:</strong> اعمل Keys واضحة ومميزة زي <code style="font-family:var(--font-code);">'user_123_profile'</code> أو <code style="font-family:var(--font-code);">'products_page_1'</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="animate-on-scroll">
+      <div class="code-block" style="margin-top: 28px;">
+        <div class="code-header">
+          <div class="code-dots">
+            <div class="code-dot dot-red"></div>
+            <div class="code-dot dot-yellow"></div>
+            <div class="code-dot dot-green"></div>
+          </div>
+          <span class="code-lang">PHP — Cache Tags (الحل الاحترافي)</span>
+          <button class="copy-btn" onclick="copyCode(this)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            نسخ
+          </button>
+        </div>
+        <pre><code><span class="cm">// ✅ استخدام Cache Tags لتنظيم الكاش</span>
+<span class="cm">// تخزين مجموعة keys تحت tag واحد</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>, <span class="str">'category_5'</span>])-><span class="fn">put</span>(<span class="str">'product_12'</span>, <span class="var">$product</span>, <span class="num">3600</span>);
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">put</span>(<span class="str">'featured'</span>, <span class="var">$featured</span>, <span class="num">3600</span>);
+
+<span class="cm">// لما أي منتج يتغير، امسح كل كاش الـ products</span>
+<span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">flush</span>(); <span class="cm">// 🔥 بيمسح كل الـ keys المرتبطة</span>
+
+<span class="cm">// ⚠️ Cache Tags بتشتغل مع Redis و Memcached بس</span>
+<span class="cm">// مش بتشتغل مع File Cache</span></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     7. Best Practices
+════════════════════════════════════════════ -->
+<section id="best-practices">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم السابع</div>
+      <h2 class="section-title">Best Practices</h2>
+      <p class="section-desc">القواعد اللي بتفرق بين الديفلوبر العادي والسينيور</p>
+    </div>
+
+    <div class="grid-2 animate-on-scroll">
+      <div>
+        <h3 style="margin-bottom: 16px; color: var(--accent-3);">✅ افعل كده</h3>
+        <ul class="practice-list">
+          <li class="practice-item">
+            <div class="practice-check check-yes">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>استخدم Cache لـ Read-Heavy Data</strong>
+              <span>البيانات اللي بتتقرأ كتير وبتتعدل قليل — ده هو الـ Sweet Spot للكاش.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-yes">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>امسح الكاش في الـ Events</strong>
+              <span>استخدم Model Observers أو Events لمسح الكاش أوتوماتيكيًا لما البيانات تتغير.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-yes">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>اختار Redis في الـ Production</strong>
+              <span>Redis أسرع وأقوى وبيدعم Cache Tags وبيعمل كـ Session Driver كمان.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-yes">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>استخدم Keys واضحة ومنظمة</strong>
+              <span>مثال: <code style="font-family:var(--font-code);font-size:0.82rem;">user:{id}:profile</code> أو <code style="font-family:var(--font-code);font-size:0.82rem;">products:page:{n}</code></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 16px; color: var(--accent-2);">❌ اجتنب كده</h3>
+        <ul class="practice-list">
+          <li class="practice-item">
+            <div class="practice-check check-no">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>متعملش كاش لبيانات حساسة</strong>
+              <span>كلمات السر، بيانات الدفع، وأي بيانات شخصية محتاج تأمان عالي — متخزنهاش في الكاش.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-no">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>متعملش كاش للبيانات اللحظية</strong>
+              <span>أسعار الأسهم اللحظية، رصيد المستخدم الفعلي — دي محتاجة Real-time مش كاش.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-no">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>متنساش Cache Invalidation</strong>
+              <span>لما تعمل CRUD operations، دايمًا اتأكد إنك بتمسح الكاش المتأثر.</span>
+            </div>
+          </li>
+          <li class="practice-item">
+            <div class="practice-check check-no">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            <div class="practice-text">
+              <strong>متستخدمش Cache::flush() باستهتار</strong>
+              <span>بيمسح كل الكاش في الـ Application — استخدمه بحذر وبس لما تضطر.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="animate-on-scroll mt-6">
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots">
+            <div class="code-dot dot-red"></div>
+            <div class="code-dot dot-yellow"></div>
+            <div class="code-dot dot-green"></div>
+          </div>
+          <span class="code-lang">PHP — Cache مع Model Observer (الطريقة الاحترافية)</span>
+          <button class="copy-btn" onclick="copyCode(this)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            نسخ
+          </button>
+        </div>
+        <pre><code><span class="cm">// 🔥 ProductObserver.php — مسح الكاش أوتوماتيكيًا</span>
+<span class="kw">class</span> <span class="cls">ProductObserver</span>
+{
+    <span class="kw">public function</span> <span class="fn">created</span>(<span class="cls">Product</span> <span class="var">$product</span>): <span class="kw">void</span>
+    {
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">flush</span>();
+    }
+
+    <span class="kw">public function</span> <span class="fn">updated</span>(<span class="cls">Product</span> <span class="var">$product</span>): <span class="kw">void</span>
+    {
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">forget</span>(<span class="str">'product_'</span> . <span class="var">$product</span>->id);
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">flush</span>();
+    }
+
+    <span class="kw">public function</span> <span class="fn">deleted</span>(<span class="cls">Product</span> <span class="var">$product</span>): <span class="kw">void</span>
+    {
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">forget</span>(<span class="str">'product_'</span> . <span class="var">$product</span>->id);
+        <span class="cls">Cache</span><span class="op">::</span><span class="fn">tags</span>([<span class="str">'products'</span>])-><span class="fn">flush</span>();
+    }
+}
+
+<span class="cm">// Product.php — ربط الـ Observer</span>
+<span class="kw">class</span> <span class="cls">Product</span> <span class="kw">extends</span> <span class="cls">Model</span>
+{
+    <span class="kw">protected static function</span> <span class="fn">booted</span>(): <span class="kw">void</span>
+    {
+        <span class="kw">static</span><span class="op">::</span><span class="fn">observe</span>(<span class="cls">ProductObserver</span><span class="op">::</span><span class="kw">class</span>);
+    }
+}</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     8. QUIZ
+════════════════════════════════════════════ -->
+<section id="quiz">
+  <div class="container">
+    <div class="section-header animate-on-scroll">
+      <div class="section-tag">القسم الثامن</div>
+      <h2 class="section-title">اختبر معلوماتك 🧠</h2>
+      <p class="section-desc">5 أسئلة تقيس مستواك في Laravel Caching</p>
+    </div>
+
+    <div class="quiz-wrapper animate-on-scroll">
+
+      <!-- Quiz Body -->
+      <div id="quiz-body">
+        <div class="quiz-progress-bar-wrap">
+          <div class="quiz-progress-bar-fill" id="quiz-prog-fill" style="width: 0%"></div>
+        </div>
+        <div class="quiz-q-num" id="quiz-q-num">السؤال 1 من 5</div>
+        <div class="quiz-question" id="quiz-question"></div>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <div class="quiz-nav">
+          <span class="text-muted" id="quiz-score-live">النتيجة: 0 / 0</span>
+          <button id="quiz-next-btn" onclick="nextQuestion()">السؤال التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Quiz Result -->
+      <div class="quiz-result" id="quiz-result">
+        <div style="font-size: 3rem;">🏆</div>
+        <div class="result-score" id="result-score-text"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <button id="quiz-restart" onclick="restartQuiz()">إعادة الاختبار</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <p>تم تصميمه بـ ❤️ لتعليم Laravel Caching بالعربي — من الصفر للاحتراف</p>
+    <p style="margin-top: 8px; font-size: 0.8rem;">Laravel Caching Course &copy; 2025 — جميع الحقوق محفوظة</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────────────────
+   THEME TOGGLE
+────────────────────────────────────────── */
+const html = document.documentElement;
+const themeBtn = document.getElementById('theme-toggle');
+const iconMoon = document.getElementById('icon-moon');
+const iconSun  = document.getElementById('icon-sun');
+
+function applyTheme(theme) {
+  html.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  if (theme === 'light') {
+    iconMoon.style.display = 'none';
+    iconSun.style.display  = 'block';
+  } else {
+    iconMoon.style.display = 'block';
+    iconSun.style.display  = 'none';
+  }
+}
+
+// Load saved theme
+const savedTheme = localStorage.getItem('theme') || 'dark';
+applyTheme(savedTheme);
+
+themeBtn.addEventListener('click', () => {
+  const current = html.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+/* ──────────────────────────────────────────
+   SCROLL PROGRESS BAR
+────────────────────────────────────────── */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrollTop    = document.documentElement.scrollTop;
+  const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const progress     = (scrollTop / scrollHeight) * 100;
+  progressBar.style.width = progress + '%';
+});
+
+/* ──────────────────────────────────────────
+   HAMBURGER MENU
+────────────────────────────────────────── */
+const hamburger  = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+
+// Close mobile menu on link click
+mobileMenu.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+});
+
+/* ──────────────────────────────────────────
+   SCROLL ANIMATIONS
+────────────────────────────────────────── */
+const animEls = document.querySelectorAll('.animate-on-scroll');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, idx) => {
+    if (entry.isIntersecting) {
+      // stagger delay
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, 60);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+animEls.forEach(el => observer.observe(el));
+
+/* ──────────────────────────────────────────
+   ACCORDION
+────────────────────────────────────────── */
+function toggleAccordion(header) {
+  const item = header.closest('.accordion-item');
+  const isActive = item.classList.contains('active');
+
+  // Close all
+  document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+
+  // Open clicked if was closed
+  if (!isActive) {
+    item.classList.add('active');
+  }
+}
+
+/* ──────────────────────────────────────────
+   COPY CODE BUTTON
+────────────────────────────────────────── */
+function copyCode(btn) {
+  const pre  = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = `
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      تم النسخ!
+    `;
+    btn.style.color = 'var(--accent-3)';
+    btn.style.borderColor = 'var(--accent-3)';
+    setTimeout(() => {
+      btn.innerHTML = `
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        نسخ
+      `;
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }, 2000);
+  });
+}
+
+/* ──────────────────────────────────────────
+   QUIZ
+────────────────────────────────────────── */
+const quizData = [
+  {
+    q: "ما هو الغرض الأساسي من الـ Cache في Laravel؟",
+    options: [
+      "تشفير البيانات الحساسة",
+      "تقليل الضغط على قاعدة البيانات وتسريع الاستجابة",
+      "تخزين ملفات الصور والفيديو",
+      "إدارة الـ Sessions للمستخدمين"
+    ],
+    correct: 1,
+    explain: "✅ الكاش هدفه الأساسي هو تقليل عدد مرات الوصول للمصادر البطيئة زي قاعدة البيانات، وده بيسرّع الاستجابة ويقلل التحميل على السيرفر."
+  },
+  {
+    q: "ما هو الفرق بين Cache Hit وCache Miss؟",
+    options: [
+      "Cache Hit = البيانات موجودة في الكاش ✅ / Cache Miss = البيانات مش موجودة ❌",
+      "Cache Hit = خطأ في الكاش / Cache Miss = الكاش شتغل صح",
+      "هما نفس الحاجة بس بأسماء مختلفة",
+      "Cache Hit = الكاش امتلأ / Cache Miss = الكاش فاضي"
+    ],
+    correct: 0,
+    explain: "✅ Cache Hit يعني البيانات موجودة في الكاش والرد بيحصل بسرعة. Cache Miss يعني مش موجودة فبيروح للـ Database يجيبها ويخزنها."
+  },
+  {
+    q: "Cache::remember() — إيه اللي بتعمله تحديدًا؟",
+    options: [
+      "بتمسح الكاش وتعمله من أول",
+      "بتجيب البيانات لو موجودة، ولو مش موجودة بتنفذ الـ Closure وتخزن النتيجة",
+      "بتخزن البيانات بس بدون ما ترجعها",
+      "بتحول الـ Database query لـ cached query أوتوماتيك"
+    ],
+    correct: 1,
+    explain: "✅ Cache::remember() هو الأذكى — بيدمج الـ get والـ put في أمر واحد. لو البيانات موجودة يرجعها، ولو لأ ينفذ الـ Closure ويخزن ويرجع."
+  },
+  {
+    q: "أي نوع من الـ Cache يُعتبر الأفضل للـ Production؟",
+    options: [
+      "File Cache لأنه الأبسط",
+      "Database Cache لأنه الأكثر أمانًا",
+      "Redis Cache لأنه In-Memory وأسرع بكتير",
+      "Array Cache لأنه الأخف"
+    ],
+    correct: 2,
+    explain: "✅ Redis هو الخيار المثالي للـ Production — In-Memory يعني البيانات في الـ RAM فبتيجي بسرعة صاروخية، وبيدعم Cache Tags وكمان ممكن يشتغل كـ Session Driver."
+  },
+  {
+    q: "ما الحل الصحيح لمشكلة Stale Data في الكاش؟",
+    options: [
+      "تقليل وقت انتهاء الكاش لثانية واحدة",
+      "استخدام Cache::flush() كل دقيقة",
+      "مسح الكاش المرتبط أوتوماتيكيًا لما البيانات تتغير (باستخدام Observers أو Events)",
+      "وقف الكاش خالص وإرجاع الـ File Cache"
+    ],
+    correct: 2,
+    explain: "✅ الحل الاحترافي هو مسح الكاش أوتوماتيكيًا في حدث التعديل أو الحذف باستخدام Model Observers أو Events — بكده الكاش دايمًا محدّث."
+  }
+];
+
+let currentQ     = 0;
+let score        = 0;
+let answered     = false;
+let userAnswers  = [];
+
+function renderQuestion() {
+  const q = quizData[currentQ];
+
+  document.getElementById('quiz-q-num').textContent =
+    `السؤال ${currentQ + 1} من ${quizData.length}`;
+
+  document.getElementById('quiz-question').textContent = q.q;
+
+  document.getElementById('quiz-prog-fill').style.width =
+    ((currentQ / quizData.length) * 100) + '%';
+
+  const optionsEl = document.getElementById('quiz-options');
+  const letters   = ['أ', 'ب', 'ج', 'د'];
+  optionsEl.innerHTML = q.options.map((opt, i) => `
+    <button class="quiz-option" onclick="selectAnswer(${i})" id="opt-${i}">
+      <span class="option-letter">${letters[i]}</span>
+      ${opt}
+    </button>
+  `).join('');
+
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-next-btn').className  = 'quiz-next-btn';
+  document.getElementById('quiz-score-live').textContent = `النتيجة: ${score} / ${currentQ}`;
+
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q       = quizData[currentQ];
+  const correct = q.correct;
+  const opts    = document.querySelectorAll('.quiz-option');
+  const feedEl  = document.getElementById('quiz-feedback');
+
+  opts.forEach(o => o.disabled = true);
+
+  opts[correct].classList.add('correct');
+
+  if (idx === correct) {
+    score++;
+    feedEl.textContent  = q.explain;
+    feedEl.className    = 'quiz-feedback correct show';
+  } else {
+    opts[idx].classList.add('wrong');
+    feedEl.textContent  = '❌ إجابة خاطئة — ' + q.explain;
+    feedEl.className    = 'quiz-feedback wrong show';
+  }
+
+  userAnswers.push(idx);
+  document.getElementById('quiz-score-live').textContent = `النتيجة: ${score} / ${currentQ + 1}`;
+
+  const nextBtn = document.getElementById('quiz-next-btn');
+  if (currentQ < quizData.length - 1) {
+    nextBtn.textContent = 'السؤال التالي ←';
+  } else {
+    nextBtn.textContent = 'عرض النتيجة 🏆';
+  }
+  nextBtn.className = 'quiz-next-btn show';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < quizData.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-body').style.display   = 'none';
+  const resultEl = document.getElementById('quiz-result');
+  resultEl.classList.add('show');
+
+  const pct = (score / quizData.length) * 100;
+  const scoreText = document.getElementById('result-score-text');
+  const msgEl     = document.getElementById('result-msg');
+  const subEl     = document.getElementById('result-sub');
+
+  scoreText.textContent = `${score} / ${quizData.length}`;
+
+  if (pct === 100) {
+    scoreText.className = 'result-score excellent';
+    msgEl.textContent = '🎉 ممتاز! أنت سينيور في Laravel Cache';
+    subEl.textContent = 'أنت فاهم الكاش بشكل كامل واحترافي — خد فرصة وطبّقه في مشاريعك!';
+  } else if (pct >= 80) {
+    scoreText.className = 'result-score good';
+    msgEl.textContent = '👏 جيد جدًا! قريب من الاحتراف';
+    subEl.textContent = 'راجع الأجزاء اللي غلط فيها وهتبقى سينيور قريب.';
+  } else if (pct >= 60) {
+    scoreText.className = 'result-score ok';
+    msgEl.textContent = '📚 معلوماتك كويسة — لكن في مجال للتحسين';
+    subEl.textContent = 'اعيد قراءة الأقسام اللي فوق وجرب تاني.';
+  } else {
+    scoreText.className = 'result-score bad';
+    msgEl.textContent = '💪 لازم تذاكر أكتر!';
+    subEl.textContent = 'ارجع للمحتوى من أوله بتركيز — هتفهم كل حاجة إن شاء الله.';
+  }
+}
+
+function restartQuiz() {
+  currentQ   = 0;
+  score      = 0;
+  answered   = false;
+  userAnswers = [];
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('quiz-body').style.display = 'block';
+  renderQuestion();
+}
+
+// Initialize quiz
+renderQuestion();
+</script>
+
+</body>
+</html>
